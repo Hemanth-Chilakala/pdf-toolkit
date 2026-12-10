@@ -3,7 +3,9 @@
  * Runs headless in Node using the same libraries as the app.
  */
 import { readFileSync } from 'fs';
+import { deepStrictEqual } from 'node:assert/strict';
 import { PDFDocument, degrees, rgb, StandardFonts } from 'pdf-lib';
+import { parsePageRange } from '../src/utils/pdf.js';
 import * as pdfLibPlusEncrypt from 'pdf-lib-plus-encrypt';
 const EncryptablePDFDocument = pdfLibPlusEncrypt.PDFDocument || pdfLibPlusEncrypt.default?.PDFDocument;
 import JSZip from 'jszip';
@@ -33,25 +35,6 @@ async function test(name, fn) {
   }
 }
 
-function parsePageRange(input, maxPages) {
-  const pages = new Set();
-  for (const part of input.split(',').map((s) => s.trim())) {
-    if (!part) continue;
-    if (part.includes('-')) {
-      const [startStr, endStr] = part.split('-');
-      const start = parseInt(startStr, 10);
-      const end = endStr ? parseInt(endStr, 10) : maxPages;
-      for (let i = start; i <= end && i <= maxPages; i++) {
-        if (i >= 1) pages.add(i - 1);
-      }
-    } else {
-      const num = parseInt(part, 10);
-      if (num >= 1 && num <= maxPages) pages.add(num - 1);
-    }
-  }
-  return [...pages].sort((a, b) => a - b);
-}
-
 async function embedPng(doc, bytes) {
   return doc.embedPng(bytes);
 }
@@ -78,6 +61,20 @@ async function testSplit() {
   const copied = await out.copyPages(src, indices);
   copied.forEach((p) => out.addPage(p));
   if (out.getPageCount() !== 2) throw new Error('split range failed');
+}
+
+function testPageRanges() {
+  for (const [input, expected] of [
+    ['-3', [0, 1, 2]],
+    ['3-', [2, 3, 4]],
+    ['2abc', []],
+    ['5-2', []],
+    ['1-2-3', []],
+    ['1, 3-4', [0, 2, 3]],
+    ['4, 1-3, 3, 9', [0, 1, 2, 3]],
+  ]) {
+    deepStrictEqual(parsePageRange(input, 5), expected, `range ${input}`);
+  }
 }
 
 async function testOrganize() {
@@ -288,6 +285,7 @@ async function run() {
   await test('registry (15 tools + renderers)', testRegistry);
   await test('merge', testMerge);
   await test('split', testSplit);
+  await test('page ranges', testPageRanges);
   await test('organize', testOrganize);
   await test('rotate', testRotate);
   await test('extract', testExtract);

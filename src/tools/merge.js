@@ -14,7 +14,7 @@ export function renderMerge(container) {
     loadChain = loadChain.then(async () => {
       const startLen = files.length;
       try {
-        for (const file of newFiles.filter((f) => f.type === 'application/pdf' || f.name.endsWith('.pdf'))) {
+        for (const file of newFiles.filter((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'))) {
           const bytes = await loadPdfBytes(file);
           const pages = await getPageCount(bytes);
           files.push({ file, bytes, pages, id: crypto.randomUUID() });
@@ -68,6 +68,7 @@ export function renderMerge(container) {
         e.stopPropagation();
         const idx = files.findIndex((entry) => entry.id === f.id);
         if (idx !== -1) files.splice(idx, 1);
+        dropzone.setDropzoneCount(files.length);
         renderFileList();
         renderPreviews();
       });

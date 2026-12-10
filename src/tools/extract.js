@@ -33,10 +33,10 @@ export function renderExtract(container) {
     workspace.innerHTML = `
       <div class="card">
         <div class="card-title">Select pages to extract from ${escapeHtml(pdfData.file.name)}</div>
-        <div class="selection-bar hidden" id="sel-bar">
+        <div class="selection-bar" id="sel-bar">
           <span id="sel-count">0 pages selected</span>
           <button class="btn btn-sm btn-secondary" id="select-all">Select All</button>
-          <button class="btn btn-sm btn-secondary" id="clear-sel">Clear</button>
+          <button class="btn btn-sm btn-secondary" id="clear-sel" disabled>Clear</button>
         </div>
         <div class="page-grid" id="page-grid"></div>
         <div class="btn-group action-dock">
@@ -54,9 +54,8 @@ export function renderExtract(container) {
     const thumbGen = ++gridGen;
 
     function updateUI() {
-      const bar = workspace.querySelector('#sel-bar');
       workspace.querySelector('#sel-count').textContent = `${selected.size} page${selected.size !== 1 ? 's' : ''} selected`;
-      bar.classList.toggle('hidden', !selected.size);
+      workspace.querySelector('#clear-sel').disabled = !selected.size;
       extractBtn.disabled = !selected.size;
     }
 

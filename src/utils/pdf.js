@@ -116,15 +116,17 @@ export function parsePageRange(input, maxPages) {
   const parts = input.split(',').map((s) => s.trim());
   for (const part of parts) {
     if (!part) continue;
-    if (part.includes('-')) {
-      const [startStr, endStr] = part.split('-');
-      const start = parseInt(startStr, 10);
-      const end = endStr ? parseInt(endStr, 10) : maxPages;
+    const range = /^(\d*)-(\d*)$/.exec(part);
+    if (range) {
+      if (!range[1] && !range[2]) continue;
+      const start = range[1] ? Number(range[1]) : 1;
+      const end = range[2] ? Number(range[2]) : maxPages;
+      if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 1 || end < start) continue;
       for (let i = start; i <= end && i <= maxPages; i++) {
-        if (i >= 1) pages.add(i - 1);
+        pages.add(i - 1);
       }
-    } else {
-      const num = parseInt(part, 10);
+    } else if (/^\d+$/.test(part)) {
+      const num = Number(part);
       if (num >= 1 && num <= maxPages) pages.add(num - 1);
     }
   }
