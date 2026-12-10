@@ -60,7 +60,7 @@ pdf-toolkit/
 │   └── sw.js                  Service worker
 ├── scripts/
 │   ├── serve.mjs              Local production server (npm start)
-│   ├── test-all-tools.mjs     Feature test suite (16 assertions)
+│   ├── test-all-tools.mjs     Feature test suite (17 checks)
 │   └── ui-check-all.mjs       Browser smoke tests (Playwright)
 ├── src/
 │   ├── app.js                 Shell UI and routing
@@ -111,8 +111,9 @@ npm run dev
 | `npm run dev` | Vite dev server with hot reload |
 | `npm run build` | Production build → `dist/` |
 | `npm run preview` | Preview production build |
-| `npm test` | Run feature tests (16 assertions) |
+| `npm test` | Run feature tests (17 checks) |
 | `npm run test:ui` | Browser smoke tests (requires running server) |
+| `npm run test:ci` | Build, run feature tests, start the server, then run browser smoke tests |
 
 ## Deployment
 
@@ -123,7 +124,7 @@ or any static host — just run `npm run build` and deploy the `dist/` folder.
 
 ## Verification
 
-- `npm test` runs 16 feature assertions across the tool set against the sample PDFs in
+- `npm test` runs 17 feature checks across the tool set against the sample PDFs in
   `test-fixtures/` (verified passing).
 - `npm run test:ui` drives the built app with Playwright for browser smoke tests.
 - Manually exercised merge, split, watermark, protect, and JPG-to-PDF in the browser to
